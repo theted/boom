@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { readConfig } from "../config";
 import type { Boomer } from "../boom";
+import { createTracker, type Problem } from "./diagnostic-keys";
 
 // Diagnostics are what the Problems panel shows (red/yellow squiggles). They
 // change constantly while you type, so we only *check* at chosen moments and
@@ -15,19 +16,24 @@ import type { Boomer } from "../boom";
 // How long after a save we keep listening for late problems.
 const SAVE_WINDOW_MS = 15_000;
 
+// After activation, language servers keep reporting problems that already existed. Files first
+// reported within this window are remembered without a boom.
+const STARTUP_WINDOW_MS = 60_000;
+
 export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
-  let known = snapshot();
+  const startedAt = Date.now();
+  const tracker = createTracker<Entry>();
+  tracker.seed(snapshot());
   let timer: NodeJS.Timeout | undefined;
   let listenUntil = 0; // "save" mode: problem changes before this time get checked
   const autoSaves = new Set<string>(); // documents whose upcoming save is an auto-save
 
   const check = () => {
     const cfg = readConfig();
-    const current = snapshot();
+    const fresh = tracker.update(snapshot(), { seedUnseenFiles: Date.now() - startedAt < STARTUP_WINDOW_MS });
     if (cfg.enabled && cfg.triggers.diagnostics) {
-      const fresh = [...current.entries()].filter(([key]) => !known.has(key));
       if (fresh.length > 0) {
-        const [, first] = fresh[0];
+        const first = fresh[0];
         const more = fresh.length > 1 ? ` (+${fresh.length - 1} more)` : "";
         boomer.fire({
           trigger: "diagnostics",
@@ -37,7 +43,6 @@ export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
         });
       }
     }
-    known = current;
   };
 
   const schedule = () => {
@@ -63,8 +68,8 @@ export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
       const cfg = readConfig().diagnostics;
       const wasAuto = autoSaves.delete(doc.uri.toString());
       if (cfg.when !== "save") return;
-      // Skipped saves leave `known` alone, so the problems still boom at the
-      // next save that counts.
+      // Skipped saves don't check, so the problems still boom at the next save
+      // that counts.
       if (wasAuto && !cfg.onAutoSave) return;
       listenUntil = Date.now() + SAVE_WINDOW_MS;
       schedule();
@@ -77,21 +82,21 @@ export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
   });
 }
 
-type Entry = { uri: vscode.Uri; diag: vscode.Diagnostic };
+type Entry = Problem & { uri: vscode.Uri; diag: vscode.Diagnostic };
 
-// All current matching problems, keyed so the same problem on the same line
-// counts as "already known" between snapshots.
-function snapshot(): Map<string, Entry> {
+// All current matching problems. Identity (see diagnostic-keys.ts) ignores the line
+// number, so an error that only moved isn't new.
+function snapshot(): Entry[] {
   const cfg = readConfig();
-  const map = new Map<string, Entry>();
+  const entries: Entry[] = [];
   for (const [uri, diags] of vscode.languages.getDiagnostics()) {
     for (const diag of diags) {
       // Severity enum: Error = 0, Warning = 1, so "<=" means "at least as bad".
       if (diag.severity > cfg.diagnostics.minSeverity) continue;
       if (diag.source && cfg.diagnostics.ignoreSources.includes(diag.source)) continue;
-      const key = `${uri.toString()}|${diag.range.start.line}|${diag.source ?? ""}|${diag.message}`;
-      map.set(key, { uri, diag });
+      const code = typeof diag.code === "object" ? diag.code.value : diag.code;
+      entries.push({ uri, diag, file: uri.toString(), source: diag.source, code, message: diag.message });
     }
   }
-  return map;
+  return entries;
 }
