@@ -5,3 +5,5 @@ node_modules/**
 **/*.map
 tsconfig.json
 *.vsix
+out/**/*.test.js
+out/**/*.test.js.map

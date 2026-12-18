@@ -169,7 +169,8 @@
     "watch": "tsc -watch -p .",
     "sounds": "node scripts/make-sounds.mjs",
     "package": "vsce package --allow-missing-repository --skip-license -o boom.vsix",
-    "install-ext": "npm run compile && npm run package && code --install-extension boom.vsix --force"
+    "install-ext": "npm run compile && npm run package && code --install-extension boom.vsix --force",
+    "test": "tsc -p . && node --test out/triggers/"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
