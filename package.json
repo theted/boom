@@ -6,6 +6,10 @@
   "publisher": "local",
   "private": true,
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theted/boom.git"
+  },
   "engines": {
     "vscode": "^1.93.0"
   },
