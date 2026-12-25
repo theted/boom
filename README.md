@@ -5,6 +5,8 @@ vine-boom, shows the error, and brings the problem into focus.
 
 Not published to the Marketplace. You install it from a local `.vsix`.
 
+![VS Code after a boom: the cursor is on the line with the error, the hover shows what is wrong, and a notification repeats it with a "Go to error" button](docs/screenshot.webp)
+
 ## What triggers a boom
 
 | Trigger | When | Setting |
