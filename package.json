@@ -179,7 +179,12 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "~1.93.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.28"
+    }
   }
 }

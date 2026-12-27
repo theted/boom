@@ -8,15 +8,15 @@ const RATE = 44100;
 
 // ---- building blocks -------------------------------------------------------
 
-function render(seconds, sampleAt) {
+const render = (seconds, sampleAt) => {
   const n = Math.floor(RATE * seconds);
   const out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = sampleAt(i / RATE);
   return out;
-}
+};
 
 // Cheap reverb: parallel feedback comb filters mixed under the dry signal.
-function reverb(dry, { combs, mix }) {
+const reverb = (dry, { combs, mix }) => {
   const wet = new Float32Array(dry.length);
   for (const [delayMs, gain] of combs) {
     const d = Math.floor((delayMs / 1000) * RATE);
@@ -27,10 +27,10 @@ function reverb(dry, { combs, mix }) {
     }
   }
   return dry.map((x, i) => x + wet[i]);
-}
+};
 
 // Saturate, fade the tail, normalise, write 16-bit mono PCM.
-function writeWav(name, samples, { drive = 1, fadeSec = 0.2 } = {}) {
+const writeWav = (name, samples, { drive = 1, fadeSec = 0.2 } = {}) => {
   const n = samples.length;
   let peak = 0;
   const shaped = samples.map((x, i) => {
@@ -59,7 +59,7 @@ function writeWav(name, samples, { drive = 1, fadeSec = 0.2 } = {}) {
   mkdirSync(new URL("../media/", import.meta.url), { recursive: true });
   writeFileSync(new URL(`../media/${name}.wav`, import.meta.url), Buffer.concat([h, data]));
   console.log(`wrote media/${name}.wav`);
-}
+};
 
 const noise = () => Math.random() * 2 - 1;
 
