@@ -16,7 +16,7 @@ const PYTHON = /File "([^"]+)", line (\d+)/g;
 
 type Candidate = { file: string; line: number; col: number };
 
-export function findLocation(output: string, cwd: string | undefined): vscode.Location | undefined {
+export const findLocation = (output: string, cwd: string | undefined): vscode.Location | undefined => {
   const text = output.replace(ANSI, "");
 
   const python = [...text.matchAll(PYTHON)].map((m) => ({ file: m[1], line: +m[2], col: 1 }));
@@ -42,9 +42,9 @@ export function findLocation(output: string, cwd: string | undefined): vscode.Lo
     }
   }
   return undefined;
-}
+};
 
-function resolve(file: string, roots: string[]): string | undefined {
+const resolve = (file: string, roots: string[]): string | undefined => {
   const tries = path.isAbsolute(file) ? [file] : roots.map((r) => path.join(r, file));
   return tries.find((f) => {
     try {
@@ -53,4 +53,4 @@ function resolve(file: string, roots: string[]): string | undefined {
       return false;
     }
   });
-}
+};

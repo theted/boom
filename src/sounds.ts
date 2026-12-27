@@ -15,13 +15,13 @@ export interface Sound {
 
 const AUDIO = new Set([".wav", ".mp3", ".ogg", ".flac", ".aiff", ".m4a"]);
 
-export function soundsDir(): string {
+export const soundsDir = (): string => {
   const configured = vscode.workspace.getConfiguration("boom").get<string>("soundsDir", "");
   const dir = configured || "~/.config/boom/sounds";
   return dir.startsWith("~") ? path.join(os.homedir(), dir.slice(1)) : dir;
-}
+};
 
-function listAudio(dir: string, origin: Sound["origin"]): Sound[] {
+const listAudio = (dir: string, origin: Sound["origin"]): Sound[] => {
   let entries: string[];
   try {
     entries = fs.readdirSync(dir);
@@ -32,19 +32,19 @@ function listAudio(dir: string, origin: Sound["origin"]): Sound[] {
     .filter((f) => AUDIO.has(path.extname(f).toLowerCase()))
     .sort()
     .map((f) => ({ name: path.parse(f).name, file: path.join(dir, f), origin }));
-}
+};
 
-export function listSounds(extensionUri: vscode.Uri): Sound[] {
+export const listSounds = (extensionUri: vscode.Uri): Sound[] => {
   return [
     ...listAudio(vscode.Uri.joinPath(extensionUri, "media").fsPath, "bundled"),
     ...listAudio(soundsDir(), "yours"),
   ];
-}
+};
 
 // Turn a setting value into a file to play. Your own sounds win over bundled
 // ones with the same name, so you can override "boom" with the real thing.
-export function resolveSound(extensionUri: vscode.Uri, value: string): string | undefined {
+export const resolveSound = (extensionUri: vscode.Uri, value: string): string | undefined => {
   if (path.isAbsolute(value)) return value;
   const matches = listSounds(extensionUri).filter((s) => s.name === value || path.basename(s.file) === value);
   return (matches.find((s) => s.origin === "yours") ?? matches[0])?.file;
-}
+};

@@ -8,7 +8,7 @@ import { registerTerminalTrigger } from "./triggers/terminal";
 // VS Code calls activate() once, when an "activationEvents" entry in
 // package.json matches (here: shortly after startup). Everything we create is
 // pushed onto context.subscriptions so VS Code disposes it on deactivate.
-export function activate(context: vscode.ExtensionContext) {
+export const activate = (context: vscode.ExtensionContext) => {
   const log = vscode.window.createOutputChannel("Boom", { log: true });
   const boomer = new Boomer(context.extensionUri, log);
 
@@ -43,6 +43,6 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   log.info("Boom activated");
-}
+};
 
-export function deactivate() {}
+export const deactivate = () => {};

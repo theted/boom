@@ -12,7 +12,7 @@ import { listSounds, soundsDir } from "./sounds";
 
 type SoundItem = vscode.QuickPickItem & { file?: string; action?: "browse" | "folder" };
 
-export async function pickSound(extensionUri: vscode.Uri): Promise<void> {
+export const pickSound = async (extensionUri: vscode.Uri): Promise<void> => {
   const cfg = readConfig();
   const sounds = listSounds(extensionUri);
 
@@ -69,14 +69,14 @@ export async function pickSound(extensionUri: vscode.Uri): Promise<void> {
 
   await vscode.workspace.getConfiguration("boom").update(target.key, value, vscode.ConfigurationTarget.Global);
   vscode.window.showInformationMessage(`💥 boom.${target.key} = ${value}`);
-}
+};
 
-function toItem(s: { name: string; file: string }): SoundItem {
+const toItem = (s: { name: string; file: string }): SoundItem => {
   return { label: s.name, file: s.file };
-}
+};
 
-export async function openSoundsFolder(): Promise<void> {
+export const openSoundsFolder = async (): Promise<void> => {
   const dir = soundsDir();
   fs.mkdirSync(dir, { recursive: true });
   await vscode.env.openExternal(vscode.Uri.file(dir));
-}
+};

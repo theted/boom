@@ -22,7 +22,7 @@ export interface BoomConfig {
   reveal: "none" | "panel" | "source";
 }
 
-export function readConfig(): BoomConfig {
+export const readConfig = (): BoomConfig => {
   const c = vscode.workspace.getConfiguration("boom");
   return {
     enabled: c.get("enabled", true),
@@ -52,4 +52,4 @@ export function readConfig(): BoomConfig {
     showMessage: c.get("showMessage", true),
     reveal: c.get("reveal", "source"),
   };
-}
+};

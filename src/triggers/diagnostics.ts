@@ -20,7 +20,7 @@ const SAVE_WINDOW_MS = 15_000;
 // reported within this window are remembered without a boom.
 const STARTUP_WINDOW_MS = 60_000;
 
-export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
+export const registerDiagnosticsTrigger = (boomer: Boomer): vscode.Disposable => {
   const startedAt = Date.now();
   const tracker = createTracker<Entry>();
   tracker.seed(snapshot());
@@ -80,13 +80,13 @@ export function registerDiagnosticsTrigger(boomer: Boomer): vscode.Disposable {
     clearTimeout(timer);
     subs.forEach((s) => s.dispose());
   });
-}
+};
 
 type Entry = Problem & { uri: vscode.Uri; diag: vscode.Diagnostic };
 
 // All current matching problems. Identity (see diagnostic-keys.ts) ignores the line
 // number, so an error that only moved isn't new.
-function snapshot(): Entry[] {
+const snapshot = (): Entry[] => {
   const cfg = readConfig();
   const entries: Entry[] = [];
   for (const [uri, diags] of vscode.languages.getDiagnostics()) {
@@ -99,4 +99,4 @@ function snapshot(): Entry[] {
     }
   }
   return entries;
-}
+};

@@ -3,7 +3,7 @@ import { readConfig } from "../config";
 import type { Boomer } from "../boom";
 
 // Tasks = Terminal > Run Task (tasks.json, npm scripts, ...).
-export function registerTaskTrigger(boomer: Boomer): vscode.Disposable {
+export const registerTaskTrigger = (boomer: Boomer): vscode.Disposable => {
   return vscode.tasks.onDidEndTaskProcess((e) => {
     const cfg = readConfig();
     if (!cfg.triggers.tasks || e.exitCode === undefined || e.exitCode === 0) return;
@@ -16,4 +16,4 @@ export function registerTaskTrigger(boomer: Boomer): vscode.Disposable {
       terminal: vscode.window.terminals.find((t) => t.name.includes(name)),
     });
   });
-}
+};

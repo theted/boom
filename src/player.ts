@@ -20,21 +20,21 @@ let working: Candidate | undefined;
 // The most recent player process, so a preview can cut off the previous one.
 let current: ChildProcess | undefined;
 
-export function stopPlaying(): void {
+export const stopPlaying = (): void => {
   current?.kill();
   current = undefined;
-}
+};
 
-export function play(file: string, volume: number, log: (msg: string) => void): void {
+export const play = (file: string, volume: number, log: (msg: string) => void): void => {
   const list = working ? [working] : candidates[process.platform] ?? [];
   if (list.length === 0) {
     log(`No known audio player for platform "${process.platform}".`);
     return;
   }
   tryNext(list, 0, file, volume, log);
-}
+};
 
-function tryNext(list: Candidate[], i: number, file: string, volume: number, log: (msg: string) => void) {
+const tryNext = (list: Candidate[], i: number, file: string, volume: number, log: (msg: string) => void) => {
   if (i >= list.length) {
     log(`None of ${list.map((c) => c.cmd).join(", ")} could play ${file}.`);
     return;
@@ -51,4 +51,4 @@ function tryNext(list: Candidate[], i: number, file: string, volume: number, log
       log(`${c.cmd} exited with ${code} playing ${file}.`);
     }
   });
-}
+};

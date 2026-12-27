@@ -12,7 +12,7 @@ import { findLocation } from "../locate";
 
 const MAX_OUTPUT = 64 * 1024; // keep the tail; errors are usually at the end
 
-export function registerTerminalTrigger(boomer: Boomer): vscode.Disposable {
+export const registerTerminalTrigger = (boomer: Boomer): vscode.Disposable => {
   const outputs = new Map<vscode.TerminalShellExecution, { text: string; done: Promise<void> }>();
 
   const onStart = vscode.window.onDidStartTerminalShellExecution((e) => {
@@ -50,4 +50,4 @@ export function registerTerminalTrigger(boomer: Boomer): vscode.Disposable {
   });
 
   return vscode.Disposable.from(onStart, onEnd);
-}
+};
