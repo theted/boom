@@ -22,7 +22,7 @@ preferring your code over `node_modules`. If no line can be found it shows the t
 
 ## Install (Linux and macOS)
 
-Requires Node.js 20+ and the `code` command on your PATH
+Requires Node.js 22+ and the `code` command on your PATH
 (macOS: in VS Code run **Shell Command: Install 'code' command in PATH**).
 
 ```sh
